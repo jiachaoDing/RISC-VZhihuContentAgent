@@ -1,0 +1,96 @@
+topics:
+  - id: riscv-vector-extension
+    title: RISC-V Vector Extension 为什么不是简单的 SIMD 加宽
+    angle: 从工程实现角度解释 VLEN、LMUL、mask、tail policy 对编译器和微架构的影响。
+    mermaid: isa_stack
+    references:
+      - https://github.com/riscv/riscv-v-spec
+      - https://llvm.org/docs/RISCVUsage.html
+
+  - id: privileged-architecture
+    title: RISC-V 特权架构里 S 模式到底解决了什么问题
+    angle: 解释 M/S/U 模式、异常委托、页表和操作系统启动的工程边界。
+    mermaid: privilege_layers
+    references:
+      - https://github.com/riscv/riscv-isa-manual
+      - https://docs.kernel.org/arch/riscv/
+
+  - id: linux-boot
+    title: 一颗 RISC-V 核从复位到跑起 Linux 要经过什么
+    angle: 串起 BootROM、SBI、OpenSBI、内核入口、设备树和根文件系统。
+    mermaid: boot_flow
+    references:
+      - https://github.com/riscv-software-src/opensbi
+      - https://docs.kernel.org/arch/riscv/
+
+  - id: qemu-riscv
+    title: 为什么 QEMU 是理解 RISC-V 软件栈的好入口
+    angle: 解释 virt 机器、设备树、OpenSBI、内核调试和指令级验证的关系。
+    mermaid: software_stack
+    references:
+      - https://www.qemu.org/docs/master/system/riscv/virt.html
+      - https://github.com/riscv-software-src/opensbi
+
+  - id: llvm-gcc-riscv
+    title: RISC-V 编译器后端真正难在哪里
+    angle: 从指令选择、ABI、relaxation、扩展组合和性能调优解释 LLVM/GCC 支持。
+    mermaid: compiler_flow
+    references:
+      - https://llvm.org/docs/RISCVUsage.html
+      - https://gcc.gnu.org/onlinedocs/gcc/RISC-V-Options.html
+
+  - id: cache-coherence
+    title: RISC-V SoC 里 Cache 一致性为什么不是 ISA 里的小问题
+    angle: 区分 ISA、内存模型、总线协议、DMA 和多核操作系统之间的责任边界。
+    mermaid: cache_flow
+    references:
+      - https://github.com/riscv/riscv-isa-manual
+      - https://docs.kernel.org/core-api/dma-api.html
+
+  - id: out-of-order-cpu
+    title: RISC-V 乱序 CPU 的难点不在能不能执行指令
+    angle: 解释 rename、ROB、LSQ、分支预测、异常精确性和验证成本。
+    mermaid: pipeline
+    references:
+      - https://github.com/OpenXiangShan/XiangShan
+      - https://docs.xiangshan.cc/
+
+  - id: arm-x86-compare
+    title: RISC-V 和 ARM、x86 的差异不只是开源不开源
+    angle: 从 ISA 治理、扩展模型、软件生态、商业授权和芯片落地解释差异。
+    mermaid: compare
+    references:
+      - https://riscv.org/technical/specifications/
+      - https://github.com/riscv/riscv-isa-manual
+
+  - id: xiangshan
+    title: 香山项目为什么值得软件工程师关注
+    angle: 解释开源高性能处理器项目对工具链、仿真、验证和体系结构教育的意义。
+    mermaid: project_stack
+    references:
+      - https://github.com/OpenXiangShan/XiangShan
+      - https://docs.xiangshan.cc/
+
+  - id: xuantie
+    title: 玄铁这类国产 RISC-V CPU 给生态带来了什么
+    angle: 从工具链、开发板、Linux 支持、商业 IP 和国产生态角度分析。
+    mermaid: ecosystem
+    references:
+      - https://github.com/T-head-Semi
+      - https://occ.t-head.cn/
+
+  - id: penglai
+    title: Penglai 这类 RISC-V TEE 项目在解决什么安全问题
+    angle: 解释 enclave、特权隔离、可信执行环境和开源硬件安全研究的关系。
+    mermaid: security_layers
+    references:
+      - https://github.com/Penglai-Enclave
+      - https://github.com/riscv/riscv-isa-manual
+
+  - id: ai-chip
+    title: RISC-V 在 AI 芯片里适合扮演什么角色
+    angle: 分析控制核、向量扩展、专用加速器、软件栈和芯片集成的工程取舍。
+    mermaid: ai_soc
+    references:
+      - https://github.com/riscv/riscv-v-spec
+      - https://mlir.llvm.org/
