@@ -29,6 +29,7 @@ mail_host=
 mail_port=
 mail_user=
 mail_pass=
+mail_to=
 
 ACCOUNT_ID=
 ACCESS_KEY_ID=
@@ -37,7 +38,7 @@ BUCKET_NAME=
 PUBLIC_BASE_URL=
 ```
 
-`mail_user` 默认同时作为发件人和收件人。
+`mail_user` 是 SMTP 登录账号和默认发件人。`mail_to` 是收件人，支持用英文逗号或分号分隔多个邮箱；不填写时默认发送给 `mail_user`。
 
 ## Windows 测试
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import mimetypes
 import os
+import re
 import smtplib
 import ssl
 import sys
@@ -26,12 +27,25 @@ def required_env(name: str) -> str:
     return value
 
 
+def optional_env(name: str) -> str:
+    return os.getenv(name, "").strip()
+
+
+def parse_recipients(raw_value: str, fallback: str) -> list[str]:
+    value = raw_value or fallback
+    recipients = [item.strip() for item in re.split(r"[;,]", value) if item.strip()]
+    if not recipients:
+        raise ValueError("No mail recipients configured")
+    return recipients
+
+
 def send_article_email(title: str, html_path: Path, markdown_path: Path, date_text: str) -> None:
     load_project_env()
     host = required_env("mail_host")
     port = int(required_env("mail_port"))
     user = required_env("mail_user")
     password = required_env("mail_pass")
+    recipients = parse_recipients(optional_env("mail_to"), user)
 
     html = html_path.read_text(encoding="utf-8")
     markdown_text = markdown_path.read_text(encoding="utf-8")
@@ -39,7 +53,7 @@ def send_article_email(title: str, html_path: Path, markdown_path: Path, date_te
     msg = EmailMessage()
     msg["Subject"] = f"【RISC-V知乎文章】{date_text} - {title}"
     msg["From"] = user
-    msg["To"] = user
+    msg["To"] = ", ".join(recipients)
     msg.set_content(markdown_text)
     msg.add_alternative(html, subtype="html")
 
