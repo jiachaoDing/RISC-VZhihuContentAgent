@@ -7,6 +7,7 @@ import re
 import smtplib
 import ssl
 import sys
+import time
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -39,6 +40,32 @@ def parse_recipients(raw_value: str, fallback: str) -> list[str]:
     return recipients
 
 
+def parse_int_env(name: str, default: int, *, minimum: int, maximum: int) -> int:
+    raw_value = optional_env(name)
+    if not raw_value:
+        return default
+    try:
+        value = int(raw_value)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer") from exc
+    if value < minimum or value > maximum:
+        raise ValueError(f"{name} must be between {minimum} and {maximum}")
+    return value
+
+
+def deliver_message(host: str, port: int, user: str, password: str, msg: EmailMessage) -> None:
+    if port == 465:
+        context = ssl.create_default_context()
+        with smtplib.SMTP_SSL(host, port, context=context, timeout=30) as server:
+            server.login(user, password)
+            server.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=30) as server:
+            server.starttls(context=ssl.create_default_context())
+            server.login(user, password)
+            server.send_message(msg)
+
+
 def send_article_email(title: str, html_path: Path, markdown_path: Path, date_text: str) -> None:
     load_project_env()
     host = required_env("mail_host")
@@ -46,6 +73,8 @@ def send_article_email(title: str, html_path: Path, markdown_path: Path, date_te
     user = required_env("mail_user")
     password = required_env("mail_pass")
     recipients = parse_recipients(optional_env("mail_to"), user)
+    retry_count = parse_int_env("mail_retry_count", 3, minimum=1, maximum=10)
+    retry_delay_seconds = parse_int_env("mail_retry_delay_seconds", 10, minimum=0, maximum=3600)
 
     html = html_path.read_text(encoding="utf-8")
     markdown_text = markdown_path.read_text(encoding="utf-8")
@@ -66,16 +95,17 @@ def send_article_email(title: str, html_path: Path, markdown_path: Path, date_te
         filename=markdown_path.name,
     )
 
-    if port == 465:
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL(host, port, context=context, timeout=30) as server:
-            server.login(user, password)
-            server.send_message(msg)
-    else:
-        with smtplib.SMTP(host, port, timeout=30) as server:
-            server.starttls(context=ssl.create_default_context())
-            server.login(user, password)
-            server.send_message(msg)
+    last_error: Exception | None = None
+    for attempt in range(1, retry_count + 1):
+        try:
+            deliver_message(host, port, user, password, msg)
+            return
+        except Exception as exc:
+            last_error = exc
+            print(f"SMTP send attempt {attempt}/{retry_count} failed: {exc}", file=sys.stderr)
+            if attempt < retry_count and retry_delay_seconds > 0:
+                time.sleep(retry_delay_seconds)
+    raise RuntimeError(f"SMTP send failed after {retry_count} attempts: {last_error}") from last_error
 
 
 def main(argv: list[str]) -> int:

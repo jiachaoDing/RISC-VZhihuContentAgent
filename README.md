@@ -30,6 +30,8 @@ mail_port=
 mail_user=
 mail_pass=
 mail_to=
+mail_retry_count=3
+mail_retry_delay_seconds=10
 
 ACCOUNT_ID=
 ACCESS_KEY_ID=
@@ -39,6 +41,7 @@ PUBLIC_BASE_URL=
 ```
 
 `mail_user` 是 SMTP 登录账号和默认发件人。`mail_to` 是收件人，支持用英文逗号或分号分隔多个邮箱；不填写时默认发送给 `mail_user`。
+`mail_retry_count` 和 `mail_retry_delay_seconds` 控制 SMTP 发送重试，只重试邮件发送，不会重新生成文章或重复上传图片。
 
 ## Windows 测试
 
