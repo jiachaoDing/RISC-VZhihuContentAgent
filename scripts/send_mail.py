@@ -34,9 +34,23 @@ def optional_env(name: str) -> str:
 
 def parse_recipients(raw_value: str, fallback: str) -> list[str]:
     value = raw_value or fallback
-    recipients = [item.strip() for item in re.split(r"[;,]", value) if item.strip()]
+    recipients = []
+    seen = set()
+    for item in [part.strip() for part in re.split(r"[;,]", value) if part.strip()]:
+        normalized = item.lower()
+        if normalized not in seen:
+            recipients.append(item)
+            seen.add(normalized)
     if not recipients:
         raise ValueError("No mail recipients configured")
+    return recipients
+
+
+def merge_recipients_with_self(mail_to: str, self_address: str) -> list[str]:
+    recipients = parse_recipients(mail_to, self_address)
+    seen = {item.lower() for item in recipients}
+    if self_address.lower() not in seen:
+        recipients.append(self_address)
     return recipients
 
 
@@ -72,7 +86,7 @@ def send_article_email(title: str, html_path: Path, markdown_path: Path, date_te
     port = int(required_env("mail_port"))
     user = required_env("mail_user")
     password = required_env("mail_pass")
-    recipients = parse_recipients(optional_env("mail_to"), user)
+    recipients = merge_recipients_with_self(optional_env("mail_to"), user)
     retry_count = parse_int_env("mail_retry_count", 3, minimum=1, maximum=10)
     retry_delay_seconds = parse_int_env("mail_retry_delay_seconds", 10, minimum=0, maximum=3600)
 
